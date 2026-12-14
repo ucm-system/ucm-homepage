@@ -12,6 +12,9 @@ RUN npm ci --production
 COPY server.js ./
 COPY src/ ./src/
 
+# 脱敏示例数据：没有挂载数据卷时，服务用它初始化（真实数据与图标不进镜像）
+COPY data/resources.example.json ./data/resources.example.json
+
 # Create data directory structure (运行时挂载)
 RUN mkdir -p /app/data/icons/services /app/data/icons/custom
 

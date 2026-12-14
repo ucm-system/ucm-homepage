@@ -35,3 +35,16 @@ jobs:
 
       - name: 镜像可构建性
         run: docker build -t ucm-homepage:ci .
+
+      - name: 镜像启动自检（示例数据可初始化）
+        run: |
+          set -euo pipefail
+          docker run -d --name ucm-homepage-ci -p 3123:3000 ucm-homepage:ci
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3123/health > /dev/null && break
+            sleep 1
+          done
+          count=$(curl -sf http://localhost:3123/api/resources | jq '.resources | length')
+          echo "容器内资源数：${count}"
+          test "${count}" -gt 0
+          docker rm -f ucm-homepage-ci
