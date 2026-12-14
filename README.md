@@ -3,7 +3,7 @@
 UCM 团队资源导航主页：悬浮玻璃底栏 + 搜索 + 收藏/全部切换 + 资源卡片网格。
 前端为无构建步骤的静态页面，后端是一个极薄的 Express 服务，负责把修改持久化到 JSON 文件并提供 REST API。
 
-界面遵循 StyleKit「液态玻璃」规范：清透玻璃只用于悬浮控件，卡片与正文保持稳定的实色面。
+界面采用 [StyleKit 液态玻璃](https://www.stylekit.top/zh/styles/liquid-glass) 风格。主导航与收藏切换悬浮在海绿色流线上，首屏动画演示 KV 缓存在显存、主机内存与 SSD 间的传输。资源卡片与正文保留实色底面。
 
 ## 功能
 
@@ -40,7 +40,7 @@ src/                     前端（无构建步骤）
   index.html             页面结构 + 全部 JS 逻辑
   styles.css             液态玻璃设计系统（令牌 / 组件 / 降级外观）
   liquid-glass.js        背景折射渲染器（SVG 位移滤镜）
-  scene.svg              场景背景：等高线 + 网格
+  scene.svg              首页 KV 缓存跨请求复用动画，每 12.5 秒自动循环
 server.js                Express 后端（静态托管 + REST API + JSON 持久化）
 data/                    运行时数据目录（整体不入库，除示例文件）
   resources.example.json 脱敏示例（入库）
@@ -128,10 +128,11 @@ npm run test:smoke
 样式令牌定义在 `src/styles.css` 的 `:root` 与 `[data-theme="dark"]` 中：
 
 - 颜色：纸面 `#F3F2ED`、墨色 `#202929`、场景 `#25414A`、薄雾 `#E4EFEB`、高光 `#FFFFFF`、焦点 `#557B79`
-- 表面：清透玻璃 `rgba(255,255,255,.12)`、着色玻璃 `rgba(239,245,242,.86)`、实色内容 `#FCFCFA`
+- 表面：清透玻璃 `rgba(16,44,49,.18)`、着色玻璃 `rgba(239,245,242,.86)`、实色内容 `#FCFCFA`
 - 圆角：按钮/导航/搜索/分段控件 `999px`、卡片 `24px`、菜单与面板 `28px`
 - 版式：最大宽度 `1120px`、区块间距 `88px`、卡片内边距 `24px`
-- 动效：按下 `110ms` 压缩到 0.96，松开 `420ms` 弹性回弹；尊重 `prefers-reduced-motion` 与 `prefers-reduced-transparency`
+- 控件按下时用 `110ms` 缩放至 0.96，松开后用 `420ms` 回弹。控件响应系统的“减少动态效果”和“减少透明度”设置。
+- 首页缓存动画在开启“减少动态效果”时也会自动循环，打印时暂停。
 
 ## 许可
 

@@ -102,7 +102,18 @@ async function main() {
     check('GET /health', health.status === 200 && health.body.status === 'ok');
     const index = await get('/');
     check('GET / 返回页面', index.status === 200 && index.body.includes('liquid-glass.js'));
-    for (const asset of ['/styles.css', '/liquid-glass.js', '/scene.svg', '/UCM.png']) {
+    const scene = index.body.match(/<object\b[^>]*\bdata="(scene\.svg(?:\?[^"]*)?)"/);
+    check('首页嵌入 KV 动画', !!scene);
+    if (scene) {
+      const svg = await get('/' + scene[1]);
+      check('首页 KV 动画每 12.5 秒自动循环，打印时暂停',
+        svg.status === 200 && svg.headers.get('content-type')?.includes('image/svg+xml') &&
+        svg.body.includes('@keyframes') && svg.body.includes('animation-duration: 12.5s') &&
+        svg.body.includes('animation-iteration-count: infinite') &&
+        /@media print\s*\{[^}]*animation-play-state:\s*paused/.test(svg.body) &&
+        !svg.body.includes('prefers-reduced-motion'));
+    }
+    for (const asset of ['/styles.css', '/liquid-glass.js', '/UCM.png']) {
       const response = await get(asset);
       check(`GET ${asset}`, response.status === 200);
     }
