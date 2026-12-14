@@ -1,0 +1,59 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'data/resources.example.json'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 组装静态资源
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/configure-pages@v5
+
+      - name: 组装 dist
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp src/index.html src/styles.css src/liquid-glass.js src/scene.svg src/UCM.png dist/
+          cp data/resources.example.json dist/resources.json
+          # 图标属于运行时数据、不入库：仓库里有才带上，没有则卡片回退到 Emoji
+          if compgen -G "data/icons/services/*.svg" > /dev/null; then
+            mkdir -p dist/icons/services
+            cp data/icons/services/*.svg dist/icons/services/
+          fi
+          # 注入静态数据地址：没有后端时页面回退到脱敏示例数据
+          sed -i 's#<head>#<head>\n  <meta name="ucm-static-data" content="./resources.json">#' dist/index.html
+          touch dist/.nojekyll
+          find dist -type f | sort
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    name: 部署到 GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

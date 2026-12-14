@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: 门禁
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 语法检查
+        run: node --check server.js
+
+      - name: 仓库卫生检查（真实数据 / 内网地址 / 凭据不得入库）
+        run: npm run check:repo
+
+      - name: 冒烟测试
+        run: npm run test:smoke
+
+      - name: 镜像可构建性
+        run: docker build -t ucm-homepage:ci .

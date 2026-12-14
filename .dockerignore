@@ -1,0 +1,38 @@
+# Dependencies
+node_modules
+
+# Data & Config (运行时挂载)
+# 镜像内只保留脱敏示例；真实数据与图标由卷挂载提供
+data/*
+!data/resources.example.json
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Docs
+*.md
+LICENSE
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# K8s
+k8s/
+
+# Scripts
+*.sh
+*.bat
+
+# Misc
+*.log

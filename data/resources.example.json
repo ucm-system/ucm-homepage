@@ -1,0 +1,99 @@
+{
+  "teamInfo": {
+    "name": "UCM Team",
+    "tagline": "Unified Cache Management",
+    "description": "快速访问团队资源",
+    "url": "https://example.com/ucm",
+    "github": "https://github.com/ModelEngine-Group/unified-cache-management"
+  },
+  "resources": [
+    {
+      "id": 1,
+      "order": 0,
+      "name": "GitHub",
+      "description": "代码托管与协作",
+      "iconType": "service",
+      "icon": "github",
+      "emoji": "🔗",
+      "url": "https://github.com/",
+      "starred": true
+    },
+    {
+      "id": 2,
+      "order": 1,
+      "name": "Kubernetes",
+      "description": "集群管理面板",
+      "iconType": "service",
+      "icon": "k8s",
+      "emoji": "💻",
+      "url": "https://kubernetes.io/",
+      "starred": false
+    },
+    {
+      "id": 3,
+      "order": 2,
+      "name": "Harbor",
+      "description": "容器镜像仓库",
+      "iconType": "service",
+      "icon": "Harbor",
+      "emoji": "🐳",
+      "url": "https://goharbor.io/",
+      "starred": true
+    },
+    {
+      "id": 4,
+      "order": 3,
+      "name": "Jenkins",
+      "description": "持续集成流水线",
+      "iconType": "service",
+      "icon": "Jenkins",
+      "emoji": "🚀",
+      "url": "https://www.jenkins.io/",
+      "starred": false
+    },
+    {
+      "id": 5,
+      "order": 4,
+      "name": "Grafana",
+      "description": "监控与可视化平台",
+      "iconType": "service",
+      "icon": "grafana",
+      "emoji": "📊",
+      "url": "https://grafana.com/",
+      "starred": true
+    },
+    {
+      "id": 6,
+      "order": 5,
+      "name": "资源申请表",
+      "description": "填写后由管理员开通权限",
+      "iconType": "service",
+      "icon": "table",
+      "emoji": "📑",
+      "url": "https://example.com/request",
+      "starred": false
+    },
+    {
+      "id": 7,
+      "order": 6,
+      "name": "大模型服务",
+      "description": "团队部署的 AI 服务入口",
+      "iconType": "service",
+      "icon": "GPT",
+      "emoji": "🛸",
+      "url": "https://example.com/chat",
+      "starred": false
+    },
+    {
+      "id": 8,
+      "order": 7,
+      "name": "快捷入口",
+      "description": "这是一条较长的描述示例：超过三十个字符时，卡片右下角会出现复制按钮，点击即可复制完整内容。",
+      "iconType": "emoji",
+      "icon": "🦞",
+      "emoji": "🦞",
+      "url": "https://example.com/quick",
+      "starred": true
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+# UCM Homepage - Kubernetes All-in-One 部署清单（示例）
+# Namespace + Deployment + Service + Ingress
+#
+# 这是模板：仓库不提交真实部署清单。部署前把 __IMAGE__ / __INGRESS_HOST__ / __DATA_PATH__
+# 换成实际值，或直接用 k8s/deploy.sh 由参数渲染出 k8s/all-in-one.yaml（该文件不入库）：
+#
+#   cd k8s && ./deploy.sh --image ghcr.io/ucm-system/ucm-homepage --tag 1.0.0 \
+#                          --host homepage.example.com --data /data/ucm-homepage
+#
+# 删除：kubectl delete -f k8s/all-in-one.yaml
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ucm-homepage
+  labels:
+    app: ucm-homepage
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ucm-homepage
+  namespace: ucm-homepage
+  labels:
+    app: ucm-homepage
+    version: v1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ucm-homepage
+  template:
+    metadata:
+      labels:
+        app: ucm-homepage
+        version: v1
+    spec:
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      containers:
+      - name: ucm-homepage
+        image: __IMAGE__
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 3000
+          protocol: TCP
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: PORT
+          value: "3000"
+        - name: TZ
+          value: "Asia/Shanghai"
+        - name: CONFIG_DIR
+          value: "/app/data"
+        volumeMounts:
+        # 资源数据（resources.json）与图标（icons/services）都放在这个目录里
+        - name: config
+          mountPath: /app/data
+        - name: tz-config
+          mountPath: /etc/localtime
+          readOnly: true
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "50m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+      volumes:
+      - name: config
+        hostPath:
+          path: __DATA_PATH__
+          type: DirectoryOrCreate
+      - name: tz-config
+        hostPath:
+          path: /usr/share/zoneinfo/Asia/Shanghai
+          type: File
+      restartPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ucm-homepage
+  namespace: ucm-homepage
+  labels:
+    app: ucm-homepage
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 3000
+    protocol: TCP
+    name: http
+  selector:
+    app: ucm-homepage
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ucm-homepage-ingress
+  namespace: ucm-homepage
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: __INGRESS_HOST__
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: ucm-homepage
+            port:
+              number: 80

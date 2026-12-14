@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Config data (mounted via hostPath in K8s / volume in Docker)
+config/
+
+# 真实资源数据与图标（含内网地址、凭据与第三方 logo，不入库）
+# 仓库只保留脱敏示例 data/resources.example.json
+data/resources.json
+data/resources.json.bak
+data/icons/
+
+# 渲染后的真实 K8s 清单（仓库只保留 k8s/all-in-one.example.yaml）
+k8s/all-in-one.yaml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+
+# Playwright
+.playwright-mcp/
+
+# Temporary files
+*.tmp
+*.temp

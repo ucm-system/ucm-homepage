@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  ucm-homepage:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ucm-homepage:latest
+    container_name: ucm-homepage
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - TZ=Asia/Shanghai
+      - PORT=3000
+      - CONFIG_DIR=/app/data
+    volumes:
+      # 数据目录挂载（资源 JSON + 图标），与 K8s 挂载路径保持一致
+      - ./data:/app/data
+    networks:
+      - ucm-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  ucm-network:
+    driver: bridge
