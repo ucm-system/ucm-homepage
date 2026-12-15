@@ -1,6 +1,6 @@
 {
   "name": "ucm-homepage",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "description": "UCM Team Resource Navigation Homepage",
   "main": "server.js",
   "scripts": {
