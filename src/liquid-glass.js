@@ -55,7 +55,6 @@
     if (!global.CSS || !CSS.supports) return false;
     if (!CSS.supports('backdrop-filter', 'url(#lg-probe)')) return false;
     if (!isChromium()) return false;
-    if (reducedTransparency()) return false;
     return true;
   }
 
@@ -234,7 +233,7 @@
   };
 
   GlassElement.prototype.renderFilter = function () {
-    if (!supported) return;
+    if (!supported || reducedTransparency()) return;
     var w = this.width;
     var h = this.height;
     if (!w || !h) return;
@@ -327,9 +326,8 @@
     if (mode === 'refract' && !supported) mode = 'frosted';
     if (this.mode === mode) return;
     this.mode = mode;
-    if (mode === 'refract') {
-      this.measure(false);
-      this.renderFilter();
+    if (mode === 'refract' && !reducedTransparency()) {
+      if (!this.measure(false)) this.renderFilter();
     } else {
       this.applyBackdrop();
     }
@@ -410,8 +408,12 @@
   if (transparencyQuery && transparencyQuery.addEventListener) {
     transparencyQuery.addEventListener('change', function () {
       registry.forEach(function (item) {
-        item.setMode(reducedTransparency() ? 'off' : (LiquidGlass.enabled ? 'refract' : 'frosted'));
-        item.applyBackdrop();
+        // 保留滚动位置决定的模式。透明度恢复后按当前控件尺寸重建折射。
+        if (!reducedTransparency() && item.mode === 'refract') {
+          item.measure(true);
+        } else {
+          item.applyBackdrop();
+        }
       });
     });
   }

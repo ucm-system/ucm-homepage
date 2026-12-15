@@ -69,12 +69,16 @@
 
   /* Surfaces */
   --surface-paper-canvas: #F3F2ED;
-  --surface-clear-glass: rgba(255, 255, 255, 0.12);
+  --surface-clear-glass: rgba(16, 44, 49, 0.18);
+  --glass-reflection: linear-gradient(165deg, #ffffff30, #ffffff04 40%, #b8e3e408 72%, #ffffff21);
   --surface-tinted-glass: rgba(239, 245, 242, 0.86);
   --surface-solid-content: #FCFCFA;
 
   /* Elevation */
-  --shadow-floating: 0 8px 24px rgba(19, 37, 41, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --shadow-floating:
+    inset 0 1px 0 #ffffffbf, inset 0 -1px 0 #d9fffa47,
+    inset 1px 0 1px #ffffff38, inset -1px 0 1px #ffffff24,
+    inset 0 0 9px #dcffff1f, 0 8px 22px #0f292e33;
   --shadow-panel: 0 16px 40px rgba(19, 37, 41, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.78);
   --shadow-card: 0 1px 2px rgba(19, 37, 41, 0.05), 0 8px 24px rgba(19, 37, 41, 0.05);
 
@@ -87,9 +91,9 @@
 
   /* Scene (dark photo-like backdrop the glass floats over) */
   --on-scene: #FFFFFF;
-  --on-scene-2: rgba(255, 255, 255, 0.74);
-  --on-scene-quiet: rgba(255, 255, 255, 0.12);
-  --on-scene-quiet-hover: rgba(255, 255, 255, 0.20);
+  --on-scene-2: rgba(244, 255, 253, 0.88);
+  --on-scene-quiet: rgba(14, 44, 49, 0.15);
+  --on-scene-quiet-hover: rgba(8, 33, 39, 0.30);
   --focus-on-scene: #E4EFEB;
   --scene-solid: #33565F;
 
@@ -286,7 +290,7 @@ textarea {
 .glass {
   position: relative;
   border-radius: var(--radius-buttons-and-navigation);
-  background: var(--surface-clear-glass);
+  background: var(--glass-reflection), var(--surface-clear-glass);
   color: var(--on-scene);
   box-shadow: var(--shadow-floating);
   -webkit-backdrop-filter: blur(14px) saturate(1.3);
@@ -351,11 +355,12 @@ textarea {
 }
 
 .glass-btn.glass {
-  box-shadow: var(--shadow-floating);
+  background-image: var(--glass-reflection);
+  box-shadow: inset 0 1px 0 #ffffff9e, inset 0 -1px 0 #d6fffc42, inset 0 0 5px #ffffff18, 0 2px 6px #102f341a;
 }
 
 .glass-btn:hover {
-  background: var(--on-scene-quiet-hover);
+  background-color: var(--on-scene-quiet-hover);
 }
 
 /* 按下约 110ms 轻压至 0.96，松开以约 420ms 弹性恢复 */
@@ -431,7 +436,8 @@ textarea {
 }
 
 .brand-name {
-  font-size: var(--text-body);
+  font-size: var(--text-body-lg);
+  letter-spacing: -.025em;
   font-weight: var(--font-weight-semibold);
 }
 
@@ -504,9 +510,9 @@ textarea {
   min-width: 0;
   height: 44px;
   border-radius: var(--radius-search-and-segmented-controls);
-  background: var(--surface-tinted-glass);
+  background: var(--glass-reflection), var(--surface-tinted-glass);
   color: var(--color-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 2px 10px rgba(19, 37, 41, 0.14);
+  box-shadow: inset 0 1px 1px #ffffffcf, inset 0 -1px 2px #42646030, 0 2px 8px #1325291f;
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   transition: box-shadow 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
@@ -600,23 +606,42 @@ textarea {
    Scene / hero
    ======================================== */
 .hero {
+  --art-inset: max(0px, (100% - var(--page-max-width)) / 2);
+  --art-width: min(52%, 560px);
   position: relative;
   isolation: isolate;
   margin-top: calc(-1 * var(--bar-space));
   padding: calc(var(--bar-space) + var(--spacing-48)) 0 var(--section-gap);
-  background: var(--color-glass-scene);
+  background:
+    radial-gradient(ellipse 44% 108% at 47% -18%, #538786, transparent 80%),
+    radial-gradient(ellipse 40% 130% at 97% 116%, #537779, transparent 84%),
+    radial-gradient(ellipse 40% 95% at 6% 114%, #457c7c, transparent),
+    linear-gradient(119deg, #17323c77, transparent 50%, #112d38ad),
+    var(--color-glass-scene);
   color: var(--on-scene);
   overflow: hidden;
 }
 
-/* 给清透玻璃提供可见细节：等高线、网格与色调变化 */
-.scene-art {
+.scene-tide {
   position: absolute;
   inset: 0;
-  z-index: -1;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  z-index: -2;
+  pointer-events: none;
+  /* 在层级读数下方淡出，避免流线穿过文字。 */
+  mask-image: radial-gradient(ellipse 350px 255px at calc(100% - var(--art-inset) - var(--art-width) / 2) 58%, #0001 48%, #000);
+}
+
+/* 缓存动画与正文共用容器右边界，避开顶部导航。 */
+.scene-art {
+  position: absolute;
+  top: var(--bar-space);
+  right: var(--art-inset);
+  z-index: -1;
+  width: var(--art-width);
+  height: calc(100% - var(--bar-space) - 12px);
+  object-fit: contain;
   pointer-events: none;
   user-select: none;
 }
@@ -626,6 +651,13 @@ textarea {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--spacing-16);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .hero-inner {
+    padding-right: var(--art-width);
+  }
 }
 
 .hero-eyebrow {
@@ -670,8 +702,8 @@ textarea {
   width: var(--pill-w, 0);
   height: calc(100% - var(--spacing-4) * 2);
   border-radius: inherit;
-  background: rgba(255, 255, 255, 0.24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), 0 4px 14px rgba(13, 30, 34, 0.22);
+  background: linear-gradient(155deg, #f7fffcf2, #d6ece8d1 58%, #e9f9f4ed);
+  box-shadow: inset 0 1px 1px #fff, inset 0 -2px 4px #72a19c59, 0 3px 9px #0d292e40;
   transform: translate3d(var(--pill-x, 0), 0, 0) scaleX(var(--pill-stretch, 1)) scale(var(--pill-press, 1));
   transition:
     transform var(--settle-duration) var(--spring),
@@ -681,6 +713,12 @@ textarea {
 }
 
 .segmented.is-dragging .seg-pill {
+  background: #e4efeb2b;
+  transition: none;
+}
+
+.segmented.is-dragging .seg-tab {
+  color: var(--on-scene);
   transition: none;
 }
 
@@ -708,7 +746,12 @@ textarea {
 }
 
 .seg-tab[aria-selected="true"] {
-  color: var(--on-scene);
+  color: #173c41;
+  font-weight: var(--font-weight-semibold);
+}
+
+.seg-tab[aria-selected="true"] .seg-count {
+  background: #2551541c;
 }
 
 .seg-tab:active {
@@ -964,7 +1007,8 @@ textarea {
   margin: -8px -8px 0 0;
   border: 0;
   border-radius: 999px;
-  background: transparent;
+  background: linear-gradient(155deg, #ffffff1a, transparent), var(--surface-quiet);
+  box-shadow: inset 0 1px 1px #ffffff70, inset 0 -1px 1px var(--hairline);
   color: var(--ink-3);
   cursor: pointer;
   transition:
@@ -974,16 +1018,21 @@ textarea {
 }
 
 .card-star:hover {
-  background: var(--surface-quiet);
+  background-color: var(--surface-quiet-hover);
   color: var(--color-ink);
 }
 
 .card-star[aria-pressed="true"] {
   color: var(--star);
+  background-color: color-mix(in srgb, var(--star) 11%, transparent);
+}
+
+.card-star[aria-pressed="true"]:hover {
+  background-color: color-mix(in srgb, var(--star) 18%, transparent);
 }
 
 .card-star:active {
-  transform: scale(0.88);
+  transform: scale(0.96);
   transition: transform var(--press-duration) var(--ease-out);
 }
 
@@ -1721,7 +1770,26 @@ input[type="file"].field-input {
   }
 
   .hero {
-    padding-bottom: var(--spacing-48);
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--bar-space) + var(--spacing-24)) 0 var(--spacing-16);
+  }
+
+  .scene-tide {
+    left: -17%;
+    width: 180%;
+    max-width: none;
+    mask-image: linear-gradient(#000 10%, #0005 18%, #0005 32%, #000 42%, #0002 59%);
+  }
+
+  .scene-art {
+    position: static;
+    order: 1;
+    align-self: center;
+    width: min(100%, 360px);
+    height: auto;
+    aspect-ratio: 680 / 570;
+    margin-top: var(--spacing-16);
   }
 
   .display {
@@ -1826,11 +1894,11 @@ input[type="file"].field-input {
 
   .glass-bar,
   .segmented {
-    background: var(--scene-solid);
+    background: var(--glass-reflection), var(--scene-solid);
   }
 
-  .glass-btn {
-    background: rgba(255, 255, 255, 0.14);
+  .segmented .seg-pill {
+    background: var(--color-glass-mist);
   }
 
   .search,
